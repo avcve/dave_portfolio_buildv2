@@ -7,6 +7,18 @@ import { EarthCanvas } from "./canvas";
 import { SectionWrapper } from "../hoc";
 import { slideIn } from "../utils/motion";
 
+const XIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+  </svg>
+);
+
+const TelegramIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+    <path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.578.192l-8.533 7.701-.332 4.965c.487 0 .702-.223.974-.485l2.336-2.27 4.862 3.593c.896.495 1.543.239 1.766-.83l3.19-15.024c.326-1.306-.5-1.9-1.355-1.515z"/>
+  </svg>
+);
+
 const Contact = () => {
   const formRef = useRef();
   const [form, setForm] = useState({
@@ -15,11 +27,35 @@ const Contact = () => {
     message: "",
   });
   const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
   };
+
+  const getPreloadedText = () => {
+    const nameVal = form.name.trim() || "____";
+    const fromVal = form.email.trim() || "____";
+    const descVal = form.message.trim() || "___";
+    return `hello i am ${nameVal} from ${fromVal} we want to ${descVal}`;
+  };
+
+  const handleXClick = () => {
+    const text = getPreloadedText();
+    navigator.clipboard.writeText(text)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 3000);
+        window.open("https://x.com/Daveexbt", "_blank");
+      })
+      .catch((err) => {
+        console.error("Failed to copy text: ", err);
+        window.open("https://x.com/Daveexbt", "_blank");
+      });
+  };
+
+  const tgUrl = `https://t.me/daveexbtt?text=${encodeURIComponent(getPreloadedText())}`;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -102,12 +138,57 @@ const Contact = () => {
             />
           </label>
 
-          <button
-            type="submit"
-            className="bg-tertiary py-3 px-8 outline-none w-fit text-white font-bold shadow-md shadow-primary rounded-xl"
-          >
-            {loading ? "Sending..." : "Send"}
-          </button>
+          {/* Live Message Preview Card */}
+          <div className="bg-[#0f0f15] border border-white/5 p-4 rounded-xl flex flex-col gap-1.5">
+            <span className="text-secondary text-[10px] uppercase tracking-wider font-semibold">Preloaded Message Preview</span>
+            <p className="text-white/80 text-[13px] italic break-words leading-relaxed font-mono">
+              "{getPreloadedText()}"
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <button
+              type="submit"
+              className="bg-tertiary py-3 px-8 outline-none w-fit text-white font-bold shadow-md shadow-primary rounded-xl hover:bg-tertiary/80 transition-all duration-300"
+            >
+              {loading ? "Sending Email..." : "Send Email"}
+            </button>
+
+            <div className="flex items-center my-2">
+              <div className="flex-1 h-[1px] bg-white/10"></div>
+              <p className="px-4 text-secondary text-[11px] font-medium tracking-wider uppercase">Or message directly</p>
+              <div className="flex-1 h-[1px] bg-white/10"></div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4 w-full">
+              {/* Telegram Link */}
+              <a
+                href={tgUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 flex items-center justify-center gap-3 bg-[#229ED9]/10 hover:bg-[#229ED9]/20 border border-[#229ED9]/30 hover:border-[#229ED9] text-[#229ED9] hover:text-white py-3 px-6 rounded-xl font-bold transition-all duration-300 shadow-md hover:shadow-[#229ED9]/20 hover:scale-[1.02]"
+              >
+                <TelegramIcon />
+                <span>Telegram DM</span>
+              </a>
+
+              {/* X Link */}
+              <button
+                type="button"
+                onClick={handleXClick}
+                className="flex-1 flex items-center justify-center gap-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white text-secondary hover:text-white py-3 px-6 rounded-xl font-bold transition-all duration-300 shadow-md hover:shadow-white/5 hover:scale-[1.02]"
+              >
+                <XIcon />
+                <span>X (Twitter) DM</span>
+              </button>
+            </div>
+
+            {copied && (
+              <p className="text-emerald-400 text-xs text-center mt-1 animate-pulse">
+                ✓ Preloaded text copied to clipboard! Opening X...
+              </p>
+            )}
+          </div>
         </form>
       </motion.div>
 
